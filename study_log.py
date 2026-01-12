@@ -1,19 +1,11 @@
-import sqlite3
+from flask import Flask
 
-db = "sample_study_log.db"
+app = Flask(__name__)
 
-con = sqlite3.connect(db)
+@app.route('/')
 
-csr = con.cursor()
+def hello():
+    return "Hello, World!"
 
-sql = 'INSERT INTO study_logs (study_date, content, study_minutes, created_at)' \
-' VALUES ("2026-01-01", "Sample Study Content", 60, "2026-01-01 10:00:00")'
-csr.execute(sql)
-
-sql = 'SELECT * FROM study_logs'
-csr.execute(sql)
-print(csr.fetchall())
-
-con.commit()
-
-con.close()
+if __name__ == '__main__':
+    app.run(debug=True)
