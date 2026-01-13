@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>学習ログ</title>
+</head>
+<body>
+    <h1>学習ログ一覧</h1>
+
+    {% for row in table %}
+        <p>{{ row[0] }} /
+            {{ row[1] }} /
+            {{ row[2] }}分
+        </p>
+    {% endfor %}
+
+</body>
+</html>
