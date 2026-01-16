@@ -7,12 +7,21 @@
 <body>
     <h1>学習ログ一覧</h1>
 
-    {% for row in table %}
-        <p>{{ row[0] }} /
-            {{ row[1] }} /
-            {{ row[2] }}分
-        </p>
-    {% endfor %}
+    <p>今月の学習時間: {{ study_time[0] }} 時間 {{ study_time[1] }} 分</p>
+    <table>
+        <tr>
+            <th>日付</th>
+            <th>学習内容</th>
+            <th>学習時間</th>
+        </tr>
+        {% for row in table %}
+        <tr>
+            <th>{{ row[0] }}</th>
+            <th>{{ row[1] }}</th>
+            <th>{{ row[2] }}分</th>
+        </tr>
+        {% endfor %}
+    </table>
 
 </body>
 </html>
