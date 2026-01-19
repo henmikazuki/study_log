@@ -7,6 +7,7 @@
 <body>
     <h1>学習ログ一覧</h1>
 
+    <h2>{{ current_date[0] }}年{{ current_date[1] }}月の学習記録</h2>
     <p>今月の学習時間: {{ study_time[0] }} 時間 {{ study_time[1] }} 分</p>
     <table>
         <tr>
@@ -22,6 +23,10 @@
         </tr>
         {% endfor %}
     </table>
+
+    <a href="/{{ prev_month }}">←先月</a>
+    <p> | 今月 | </p>
+    <a href="/{{ next_month }}">翌月→</a>
 
 </body>
 </html>
