@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, redirect
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import sqlite3
@@ -22,8 +22,13 @@ def culc_year_month(date_str):
     :return: 前月、翌月の年月（'YYYY-mm'形式）
     """
     current = datetime.strptime(date_str, '%Y-%m')
+    today = datetime.today().strftime('%Y-%m')
     prev_month = (current - relativedelta(months=1)).strftime('%Y-%m')
     next_month = (current + relativedelta(months=1)).strftime('%Y-%m')
+
+    if next_month > today:
+        next_month = None
+    
     return prev_month, next_month
 
 
@@ -35,9 +40,11 @@ def culc_study_time(total_minutes):
     """
     hours = 0
     minutes = 0
-    if total_minutes > 60:
+    if total_minutes >= 60:
         hours = total_minutes // 60
         minutes = total_minutes % 60
+    else:
+        minutes = total_minutes
     study_time = (hours, minutes)
     return study_time
 
@@ -51,17 +58,18 @@ def main(year_month=None):
 
     csr = con.cursor()
 
+    # TODO: 関数化を検討。
     if year_month is None:
+        year_month = datetime.today().strftime("%Y-%m")
+    elif year_month[-2:] > "12" or year_month[-2:] == "00":
+        return redirect('/')
         year_month = datetime.today().strftime("%Y-%m")
 
     # 表示用に年月を分割['YYYY', 'mm']
     current_date = year_month.split('-')
     prev_month, next_month = culc_year_month(year_month)
     
-    #TODO: 今後別関数などに切り出すことも検討する
-#     sql = 'CREATE TABLE study_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, study_date TEXT NOT NULL, content TEXT NOT NULL, study_minutes INTEGER NOT NULL, created_at TEXT NOT NULL)'
-#     csr.execute(sql)
-
+    # 動作確認用ダミーデータ挿入
 #     sql = 'INSERT INTO study_logs (study_date, content, study_minutes, created_at)' \
 # ' VALUES ("2025-12-01", "Sample Study Content", 60, "2026-01-01 10:00:00")'
 #     csr.execute(sql)
