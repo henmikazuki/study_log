@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>学習ログ</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
     <h1>学習ログ一覧</h1>
@@ -24,9 +25,15 @@
         {% endfor %}
     </table>
 
-    <a href="/{{ prev_month }}">←先月</a>
-    <p> | 今月 | </p>
-    <a href="/{{ next_month }}">翌月→</a>
+    <div class="navigation">
+        <a href="/{{ prev_month }}">←先月</a><p>({{ prev_month }})</p>
+        <p> | 今月 | </p>
+        {% if next_month %}
+            <a href="/{{ next_month }}">翌月→</a><p>({{ next_month }})</p>
+        {% else %}
+            <p>翌月→</p>
+        {% endif %}
+    </div>
 
 </body>
 </html>
