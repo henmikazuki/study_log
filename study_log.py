@@ -2,6 +2,7 @@ from flask import Flask, render_template, redirect
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import sqlite3
+import re
 
 app = Flask(__name__)
 
@@ -12,6 +13,22 @@ def get_db_connection(db_path):
     """
     con = sqlite3.connect(db_path)
     return con
+
+
+def validate_year_month(year_month):
+    """日付が正しい形式か確認する
+    
+    :param year_month: 対象年月（'YYYY-mm形式'）
+    :return: 0: 正しい形式、 1: 月が不正な値、 2: その他不正な値
+    """
+    if re.match(r'[0-9]{4}-((0[1-9])|(1[0-2]))$', year_month):
+        return 0
+    else:
+        try:
+            int(year_month[-2:])
+            return 1
+        except ValueError:
+            return 2
 
 
 def culc_year_month(date_str):
@@ -58,12 +75,18 @@ def main(year_month=None):
 
     csr = con.cursor()
 
-    # TODO: 関数化を検討。
+    validate_flag = 0
+
+    # バリデーションチェック
+    # 初回アクセス時など、year_monthがNoneのときはアクセス時の年月を入れて処理
     if year_month is None:
         year_month = datetime.today().strftime("%Y-%m")
-    elif year_month[-2:] > "12" or year_month[-2:] == "00":
-        return redirect('/')
-        year_month = datetime.today().strftime("%Y-%m")
+    else:
+        validate_flag = validate_year_month(year_month)
+        if validate_flag == 1:
+            return redirect('/')
+        elif validate_flag == 2:
+            return render_template('404.html'), 404
 
     # 表示用に年月を分割['YYYY', 'mm']
     current_date = year_month.split('-')
