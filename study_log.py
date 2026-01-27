@@ -1,4 +1,4 @@
-from flask import Flask, render_template, redirect
+from flask import Flask, render_template, redirect, request
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import sqlite3
@@ -120,6 +120,32 @@ def main(year_month=None):
         prev_month=prev_month,
         next_month=next_month
         )
+
+@app.route('/regist_study_log')
+def regist_study_log():
+    return render_template('regist_study_log.html')
+
+@app.route('/get_study_log', methods=['POST'])
+def get_study_log():
+    db = "sample_study_log.db"
+
+    con = get_db_connection(db)
+
+    csr = con.cursor()
+
+    study_date = request.form['study_date']
+    content = request.form['content']
+    study_minutes = request.form['study_minutes']
+    created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+
+    sql = 'INSERT INTO study_logs (study_date, content, study_minutes, created_at) ' \
+    'VALUES (?, ?, ?, ?)'
+    csr.execute(sql, (study_date, content, study_minutes, created_at))
+    con.commit()
+
+    con.close()
+
+    return redirect('/')
 
 
 if __name__ == '__main__':
