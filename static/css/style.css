@@ -1,3 +1,7 @@
 .navigation p{
     display: inline-block;
 }
+
+.error_message {
+    color: red;
+}
