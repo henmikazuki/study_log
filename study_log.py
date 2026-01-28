@@ -32,6 +32,23 @@ def validate_year_month(year_month):
             return 2
 
 
+def check_validate_new_study_log(new_study_contents):
+    """
+    新しく登録する勉強ログの形式チェック
+    
+    :param new_study_content: 登録する勉強ログ
+    :return: チェック結果。正常ならTrue、異常ならFalse
+    """
+    result = True
+    for value, study_content in new_study_contents.items():
+        if study_content == '':
+            flash(f"{value}を入力してください。")
+            result = False
+    
+    return result
+    
+
+
 def culc_year_month(date_str):
     """
     前月と翌月の年月を計算する
@@ -93,15 +110,6 @@ def main(year_month=None):
     current_date = year_month.split('-')
     prev_month, next_month = culc_year_month(year_month)
     
-    # 動作確認用ダミーデータ挿入
-#     sql = 'INSERT INTO study_logs (study_date, content, study_minutes, created_at)' \
-# ' VALUES ("2025-12-01", "Sample Study Content", 60, "2026-01-01 10:00:00")'
-#     csr.execute(sql)
-#     csr.execute(sql)
-#     csr.execute(sql)
-#     con.commit()
-
-
     sql = 'SELECT study_date, content, study_minutes FROM study_logs WHERE substr(study_date, 1, 7) = ? ORDER BY study_date'
     csr.execute(sql, (year_month, ))
     table = csr.fetchall()
@@ -122,9 +130,11 @@ def main(year_month=None):
         next_month=next_month
         )
 
+
 @app.route('/regist_study_log')
 def regist_study_log():
     return render_template('regist_study_log.html')
+
 
 @app.route('/get_study_log', methods=['POST'])
 def get_study_log():
@@ -137,6 +147,15 @@ def get_study_log():
     study_date = request.form['study_date']
     content = request.form['content']
     study_minutes = request.form['study_minutes']
+
+    new_study_contents = {'学習日': study_date,
+                         '学習内容': content,
+                         '学習時間': study_minutes}
+    
+    result = check_validate_new_study_log(new_study_contents)    
+    if result == False:
+        return redirect(url_for('regist_study_log'))
+
     created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
     sql = 'INSERT INTO study_logs (study_date, content, study_minutes, created_at) ' \

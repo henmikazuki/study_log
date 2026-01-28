@@ -7,6 +7,13 @@
 </head>
 <body>
     <h1>学習ログ 登録ページ</h1>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages%}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
     <form action="/get_study_log" method="post">
         <label for="study_date">学習日</label>
         <input type="date" name="study_date" id="study_date">
