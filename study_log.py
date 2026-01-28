@@ -1,10 +1,11 @@
-from flask import Flask, render_template, redirect, request
+from flask import Flask, render_template, redirect, flash, url_for, request
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 import sqlite3
 import re
 
 app = Flask(__name__)
+app.secret_key = 'secret_key'
 
 def get_db_connection(db_path):
     """データベースの接続情報を取得する
@@ -145,7 +146,8 @@ def get_study_log():
 
     con.close()
 
-    return redirect('/')
+    flash('勉強ログを登録しました。')
+    return redirect(url_for('main'))
 
 
 if __name__ == '__main__':

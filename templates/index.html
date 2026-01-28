@@ -9,10 +9,13 @@
     <h1>学習ログ一覧</h1>
     <a href="/regist_study_log">学習ログを記録する</a>
 
-    <!-- 追加・修正・削除時にメッセージが出るように更新予定。 -->
-    {% if message %}
-        <p class="message">{{ message }}</p>
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages%}
+            <p class="message">{{ message }}</p>
+        {% endfor %}
     {% endif %}
+    {% endwith %}
 
     <h2>{{ current_date[0] }}年{{ current_date[1] }}月の学習記録</h2>
     <p>今月の学習時間: {{ study_time[0] }} 時間 {{ study_time[1] }} 分</p>
