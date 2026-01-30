@@ -16,13 +16,13 @@
     {% endwith %}
     <form action="/get_study_log" method="post">
         <label for="study_date">学習日</label>
-        <input type="date" name="study_date" id="study_date">
+        <input type="date" name="study_date" id="study_date", value="{{ study_date }}">
         <br>
         <label for="study_content">学習内容</label>
-        <input type="text" name="content" id="content">
+        <input type="text" name="content" id="content", value="{{ content }}">
         <br>
         <label for="study_minutes">学習時間</label>
-        <input type="number" name="study_minutes" id="study_minutes">分
+        <input type="number" name="study_minutes" id="study_minutes", value="{{ study_minutes }}">分
         <br>
         <input type="submit" value="登録">
     </form>

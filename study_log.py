@@ -1,8 +1,8 @@
 from flask import Flask, render_template, redirect, flash, url_for, request
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
+from validate import *
 import sqlite3
-import re
 
 app = Flask(__name__)
 app.secret_key = 'secret_key'
@@ -16,42 +16,60 @@ def get_db_connection(db_path):
     return con
 
 
-def validate_year_month(year_month):
-    """日付が正しい形式か確認する
-    
-    :param year_month: 対象年月（'YYYY-mm形式'）
-    :return: 0: 正しい形式、 1: 月が不正な値、 2: その他不正な値
+def db_connection():
+    """データベースに接続する
+
+    :return: データベースの接続情報、カーソル
     """
-    if re.match(r'[0-9]{4}-((0[1-9])|(1[0-2]))$', year_month):
-        return 0
-    else:
-        try:
-            int(year_month[-2:])
-            return 1
-        except ValueError:
-            return 2
+    db = "sample_study_log.db"
+
+    con = get_db_connection(db)
+
+    csr = con.cursor()
+
+    return con, csr
 
 
-def check_validate_new_study_log(new_study_contents):
+def fetch_study_logs(csr, year_month):
+    """ 学習ログの一覧を取得する
+
+    :param csr: カーソル
+    :param year_month: 対象年月
+    :return: 実行結果
     """
-    新しく登録する勉強ログの形式チェック
-    
-    :param new_study_content: 登録する勉強ログ
-    :return: チェック結果。正常ならTrue、異常ならFalse
+    sql = 'SELECT study_date, content, study_minutes FROM study_logs WHERE substr(study_date, 1, 7) = ? ORDER BY study_date'
+    csr.execute(sql, (year_month, ))
+    return csr.fetchall()
+
+
+def fetch_monthly_total(csr, year_month):
+    """ 対象月の学習時間を取得する
+
+    :param csr: カーソル
+    :param year_month: 対象年月
+    :return: 実行結果
     """
-    result = True
-    for value, study_content in new_study_contents.items():
-        if study_content == '':
-            flash(f"{value}を入力してください。")
-            result = False
-    
-    return result
-    
+    sql = 'SELECT SUM(study_minutes) FROM study_logs WHERE substr(study_date, 1, 7) = ?'
+    csr.execute(sql, (year_month, ))
+    return csr.fetchone()[0] or 0
+
+
+def insert_new_study_log(csr, study_date, content, study_minutes, created_at):
+    """ 新しい学習ログを登録する
+
+    :param csr: カーソル
+    :param study_date: 学習日
+    :param content: 学習内容
+    :param study_minutes: 学習時間
+    :param created_at: 登録日
+    """
+    sql = 'INSERT INTO study_logs (study_date, content, study_minutes, created_at) ' \
+    'VALUES (?, ?, ?, ?)'
+    csr.execute(sql, (study_date, content, study_minutes, created_at))
 
 
 def culc_year_month(date_str):
-    """
-    前月と翌月の年月を計算する
+    """前月と翌月の年月を計算する
     
     :param date_str: 対象年月（'YYYY-mm'形式）
     :return: 前月、翌月の年月（'YYYY-mm'形式）
@@ -87,11 +105,7 @@ def culc_study_time(total_minutes):
 @app.route('/')
 @app.route('/<year_month>')
 def main(year_month=None):
-    db = "sample_study_log.db"
-
-    con = get_db_connection(db)
-
-    csr = con.cursor()
+    con, csr = db_connection()
 
     validate_flag = 0
 
@@ -109,21 +123,17 @@ def main(year_month=None):
     # 表示用に年月を分割['YYYY', 'mm']
     current_date = year_month.split('-')
     prev_month, next_month = culc_year_month(year_month)
-    
-    sql = 'SELECT study_date, content, study_minutes FROM study_logs WHERE substr(study_date, 1, 7) = ? ORDER BY study_date'
-    csr.execute(sql, (year_month, ))
-    table = csr.fetchall()
 
-    sql = 'SELECT SUM(study_minutes) FROM study_logs WHERE substr(study_date, 1, 7) = ?'
-    csr.execute(sql, (year_month, ))
-    total_minutes = csr.fetchone()[0] or 0
+    study_logs = fetch_study_logs(csr, year_month)    
+
+    total_minutes = fetch_monthly_total(csr, year_month)
     study_time = culc_study_time(total_minutes)
 
     con.close()
 
     return render_template(
         'index.html',
-        table=table,
+        study_logs=study_logs,
         study_time=study_time,
         current_date=current_date,
         prev_month=prev_month,
@@ -138,11 +148,7 @@ def regist_study_log():
 
 @app.route('/get_study_log', methods=['POST'])
 def get_study_log():
-    db = "sample_study_log.db"
-
-    con = get_db_connection(db)
-
-    csr = con.cursor()
+    con, csr = db_connection()
 
     study_date = request.form['study_date']
     content = request.form['content']
@@ -154,13 +160,11 @@ def get_study_log():
     
     result = check_validate_new_study_log(new_study_contents)    
     if result == False:
-        return redirect(url_for('regist_study_log'))
+        return render_template('regist_study_log.html', study_date=study_date, content=content, study_minutes=study_minutes)
 
     created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-    sql = 'INSERT INTO study_logs (study_date, content, study_minutes, created_at) ' \
-    'VALUES (?, ?, ?, ?)'
-    csr.execute(sql, (study_date, content, study_minutes, created_at))
+    insert_new_study_log(csr, study_date, content, study_minutes, created_at)
     con.commit()
 
     con.close()
