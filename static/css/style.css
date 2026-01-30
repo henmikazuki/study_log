@@ -2,6 +2,10 @@
     display: inline-block;
 }
 
+.this_month {
+    font-weight: bold;
+}
+
 .error_message {
     color: red;
 }

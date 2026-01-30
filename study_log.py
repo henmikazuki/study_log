@@ -124,7 +124,7 @@ def main(year_month=None):
     current_date = year_month.split('-')
     prev_month, next_month = culc_year_month(year_month)
 
-    study_logs = fetch_study_logs(csr, year_month)    
+    study_logs = fetch_study_logs(csr, year_month)
 
     total_minutes = fetch_monthly_total(csr, year_month)
     study_time = culc_study_time(total_minutes)
