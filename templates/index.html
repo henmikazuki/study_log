@@ -27,14 +27,16 @@
         </tr>
         {% for row in study_logs %}
         <tr>
-            <th>{{ row[0] }}</th>
-            <th>{{ row[1] }}</th>
-            {% if row[2] >= 60 and row[2]%60 == 0 %}
-            <th>{{ row[2]//60 }}時間</th>
-            {% elif row[2] >= 60 %}
-            <th>{{ row[2]//60 }}時間 {{ row[2]%60 }}分</th>
+            <th>{{ row.study_date }}</th>
+            <th>{{ row.content }}</th>
+            {% if row.study_times[0] > 0 %}
+                {% if row.study_times[1] > 0 %}
+                    <th>{{ row.study_times[0] }}時間 {{ row.study_times[1] }}分</th>
+                {% else %}
+                    <th>{{ row.study_times[0] }}時間</th>
+                {% endif %}
             {% else %}
-            <th>{{ row[2] }}分</th>
+                <th>{{ row.study_times[1] }}分</th>
             {% endif %}
         </tr>
         {% endfor %}

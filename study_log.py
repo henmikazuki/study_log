@@ -102,6 +102,19 @@ def culc_study_time(total_minutes):
     return study_time
 
 
+def processing_study_logs(study_logs):
+    """学習ログの中身を加工する
+    
+    :param study_logs: 加工対象の学習ログ（タプル型）
+    :return: 加工済みの学習ログ（辞書型内包リスト）
+    """
+    processed_study_logs = []
+    for study_date, content, study_minutes in study_logs:
+        study_times = culc_study_time(study_minutes)
+        processed_study_logs.append({'study_date': study_date, 'content': content, 'study_times': study_times})
+    return processed_study_logs
+
+
 @app.route('/')
 @app.route('/<year_month>')
 def main(year_month=None):
@@ -124,7 +137,8 @@ def main(year_month=None):
     current_date = year_month.split('-')
     prev_month, next_month = culc_year_month(year_month)
 
-    study_logs = fetch_study_logs(csr, year_month)
+    plane_study_logs = fetch_study_logs(csr, year_month)
+    study_logs = processing_study_logs(plane_study_logs)
 
     total_minutes = fetch_monthly_total(csr, year_month)
     study_time = culc_study_time(total_minutes)
