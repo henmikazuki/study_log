@@ -17,16 +17,14 @@ def validate_year_month(year_month):
             return 2
 
 
-def check_validate_new_study_log(new_study_contents):
-    """新しく登録する勉強ログの形式チェック
+def check_required(content):
+    """必須項目の形式チェック
     
-    :param new_study_content: 登録する勉強ログ
-    :return: チェック結果。正常ならTrue、異常ならFalse
+    :param contents: 形式チェックする勉強ログ
+    :return: チェック後の学習ログ, チェック結果。正常ならTrue、異常ならFalse
     """
-    result = True
-    for value, study_content in new_study_contents.items():
-        if study_content == '':
-            flash(f"{value}を入力してください。")
-            result = False
-    
-    return result
+    if content['value'] == '':
+            content['error'] = True
+            flash(f"{content['lavel']}を入力してください。")
+            return content, False
+    return content, True

@@ -9,3 +9,7 @@
 .error_message {
     color: red;
 }
+
+.error_display {
+    border: 1px solid red;
+}

@@ -115,6 +115,13 @@ def processing_study_logs(study_logs):
     return processed_study_logs
 
 
+def create_empty_form():
+    return {
+        'study_date': {'value': '', 'error': False},
+        'content': {'value': '', 'error': False},
+        'study_minutes': {'value': '', 'error': False}
+    }
+
 @app.route('/')
 @app.route('/<year_month>')
 def main(year_month=None):
@@ -157,28 +164,37 @@ def main(year_month=None):
 
 @app.route('/regist_study_log')
 def regist_study_log():
-    return render_template('regist_study_log.html')
+    study_contents = create_empty_form()
+    return render_template('regist_study_log.html', study_date=study_contents['study_date'], content=study_contents['content'], study_minutes=study_contents['study_minutes'])
 
 
 @app.route('/get_study_log', methods=['POST'])
 def get_study_log():
     con, csr = db_connection()
 
-    study_date = request.form['study_date']
-    content = request.form['content']
-    study_minutes = request.form['study_minutes']
+    study_date = {'lavel': '学習日', 'value': request.form['study_date'], 'error': False}
+    content = {'lavel': '学習内容', 'value': request.form['content'], 'error': False}
+    study_minutes = {'lavel': '学習時間', 'value': request.form['study_minutes'], 'error': False}
 
-    new_study_contents = {'学習日': study_date,
-                         '学習内容': content,
-                         '学習時間': study_minutes}
+    study_contents = {'study_date': study_date,
+                      'content': content,
+                      'study_minutes': study_minutes
+                      }
     
-    result = check_validate_new_study_log(new_study_contents)    
-    if result == False:
+    all_valid = True
+
+    for key, study_content in study_contents.items():
+        checked, is_valid= check_required(study_content)
+        print(key, study_content)
+        study_content[key] = checked
+        if not is_valid:
+            all_valid = False
+    if all_valid == False:
         return render_template('regist_study_log.html', study_date=study_date, content=content, study_minutes=study_minutes)
 
     created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
-    insert_new_study_log(csr, study_date, content, study_minutes, created_at)
+    insert_new_study_log(csr, study_contents['study_date']['value'], study_contents['content']['value'], study_contents['study_minutes']['value'], created_at)
     con.commit()
 
     con.close()
