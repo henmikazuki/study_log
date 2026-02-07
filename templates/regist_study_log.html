@@ -9,34 +9,29 @@
     <h1>学習ログ 登録ページ</h1>
     {% with messages = get_flashed_messages() %}
     {% if messages %}
-        {% for message in messages%}
-            <p class="error_message">{{ message }}</p>
-        {% endfor %}
+    <div class="error_message_area">
+        <ui>
+            {% for message in messages %}
+                <li class="error-message">{{ message }}</li>
+            {% endfor %}
+        </ui>
+    </div>
     {% endif %}
     {% endwith %}
-    <form action="/get_study_log" method="post">
-        <label for="study_date">学習日</label>
-        {% if study_date.error == False %}
-            <input type="date" name="study_date" id="study_date" value="{{ study_date.value }}">
-        {% else %}
-            <input class="error_display" type="date" name="study_date" id="study_date" value="{{ study_date.value }}">
-        {% endif %}
-        <br>
-        <label for="study_content">学習内容</label>
-        {% if content.error == False %}
-            <input type="text" name="content" id="content" value="{{ content.value }}">
-        {% else %}
-            <input class="error_display" type="text" name="content" id="content" value="{{ content.value }}">
-        {% endif %}
-        <br>
-        <label for="study_minutes">学習時間</label>
-        {% if study_minutes.error == False %}
-            <input type="number" name="study_minutes" id="study_minutes" value="{{ study_minutes.value }}">分
-        {% else %}
-            <input class="error_display" type="number" name="study_minutes" id="study_minutes" value="{{ study_minutes.value }}">分
-        {% endif %}
-        <br>
-        <input type="submit" value="登録">
-    </form>
+    <div class="form_container">
+        <p><span class="required">※</span>は必須項目です。</p>
+        <form action="/get_study_log" method="post">
+            {% for study_content in study_contents %}
+                <label for="{{ study_content }}"><span class="required">※</span>{{ study_contents[study_content].lavel }}</label>
+                {% if study_contents[study_content].error == False %}
+                    <input type="{{ study_contents[study_content].type }}" name="{{ study_content }}" id="{{ study_content }}" value="{{ study_contents[study_content].value }}">
+                {% else %}
+                    <input class="error_display" type="{{ study_contents[study_content].type }}" name="{{ study_content }}" id="{{ study_content }}" value="{{ study_contents[study_content].value }}">
+                {% endif %}
+                <br>
+            {% endfor %}
+            <input class="input_button" type="submit" value="登録">
+        </form>
+    </div>
 </body>
 </html>

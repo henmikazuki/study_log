@@ -1,13 +1,127 @@
-.navigation p{
+header {
+    width: 100%;
+    height: 80px;
+    display: flex;
+    justify-content: space-between;
+}
+
+header h1 {
+    font-size: 40px;
+    margin: auto 20px;
+}
+
+nav {
+    margin: auto 20px;
+}
+
+nav a:hover {
+    background-color: #eee;
+}
+
+a {
+    text-decoration: none;
+    font-size: 18px;
+}
+
+main {
+    width: 80%;
+    margin: 0 auto;
+}
+
+.this-month-title {
+    font-size: 30px;
+}
+
+.total-study-time {
+    font-size: 20px;
+}
+
+.display-total-time {
+    font-weight: bold;
+    text-decoration: underline;
+}
+
+.table-display {
+    width: 80%;
+    margin: 0 auto;
+}
+
+.study-log-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.study-log-header {
+    border: 3px solid #000;
+}
+
+.study-content {
+    text-align: left;
+    padding: 3px 3px;
+}
+
+.study-log-table th, .study-log-table td {
+    border: 1px solid #000;
+    padding: 3px 0;
+}
+
+.pazing {
+    width: 50%;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.pazing p {
     display: inline-block;
 }
 
 .this_month {
     font-weight: bold;
+    background-color: lightcoral;
+    padding: 2px 5px;
 }
 
-.error_message {
+.required {
     color: red;
+}
+
+li {
+    list-style-position: inside;
+}
+
+input {
+    border-radius: 4px;
+    padding: 6px;
+    margin-bottom: 5px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #4a90e2;
+    box-shadow: 0 0 3px rgba(74, 144, 226, 0.5);
+}
+
+.form_container {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.input_button {
+    padding: 6px 12px;
+}
+
+.error_message_area {
+    border: 1px solid red;
+    margin-bottom: 10px;
+    width: max-content;
+    margin: 0 auto;
+}
+
+.error-message {
+    color: red;
+    font-size: 0.9em;
+    margin: 4px 5px;
+    padding-left: 10px;
 }
 
 .error_display {

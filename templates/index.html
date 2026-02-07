@@ -6,51 +6,59 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-    <h1>学習ログ一覧</h1>
-    <a href="/regist_study_log">学習ログを記録する</a>
+    <header>
+        <h1>学習ログ一覧</h1>
+        <nav class="nav">
+            <a href="/regist_study_log">学習ログを記録する</a>
+        </nav>
+    </header>
 
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-        {% for message in messages%}
-            <p class="message">{{ message }}</p>
-        {% endfor %}
-    {% endif %}
-    {% endwith %}
-
-    <h2>{{ current_date[0] }}年{{ current_date[1] }}月の学習記録</h2>
-    <p>今月の学習時間: {{ study_time[0] }} 時間 {{ study_time[1] }} 分</p>
-    <table>
-        <tr>
-            <th>日付</th>
-            <th>学習内容</th>
-            <th>学習時間</th>
-        </tr>
-        {% for row in study_logs %}
-        <tr>
-            <th>{{ row.study_date }}</th>
-            <th>{{ row.content }}</th>
-            {% if row.study_times[0] > 0 %}
-                {% if row.study_times[1] > 0 %}
-                    <th>{{ row.study_times[0] }}時間 {{ row.study_times[1] }}分</th>
-                {% else %}
-                    <th>{{ row.study_times[0] }}時間</th>
-                {% endif %}
-            {% else %}
-                <th>{{ row.study_times[1] }}分</th>
-            {% endif %}
-        </tr>
-        {% endfor %}
-    </table>
-
-    <div class="navigation">
-        <a href="/{{ prev_month }}">←先月</a><p>({{ prev_month }})</p>
-        <p class="this_month"> | 今月 | </p>
-        {% if next_month %}
-            <a href="/{{ next_month }}">翌月→</a><p>({{ next_month }})</p>
-        {% else %}
-            <p>翌月→</p>
+    <main>
+        {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages%}
+                <p class="message">{{ message }}</p>
+            {% endfor %}
         {% endif %}
-    </div>
+        {% endwith %}
+    
+        <h2 class="this-month-title">{{ current_date[0] }}年{{ current_date[1] }}月の学習記録</h2>
+        <p class="total-study-time">今月の学習時間: <span class="display-total-time">{{ study_time[0] }} 時間 {{ study_time[1] }} 分</span></p>
+        <div class="table-display">
+            <table class="study-log-table">
+                <tr class="study-log-header">
+                    <th class="study-log-header">日付</th>
+                    <th class="study-log-header">学習内容</th>
+                    <th class="study-log-header">学習時間</th>
+                </tr>
+                {% for row in study_logs %}
+                <tr>
+                    <th>{{ row.study_date }}</th>
+                    <th class="study-content">{{ row.content }}</th>
+                    {% if row.study_times[0] > 0 %}
+                        {% if row.study_times[1] > 0 %}
+                            <th>{{ row.study_times[0] }}時間 {{ row.study_times[1] }}分</th>
+                        {% else %}
+                            <th>{{ row.study_times[0] }}時間</th>
+                        {% endif %}
+                    {% else %}
+                        <th>{{ row.study_times[1] }}分</th>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+    
+        <div class="pazing">
+            <a href="/{{ prev_month }}">←先月</a><p>({{ prev_month }})</p>
+            <p> | <span class="this_month">今月</span> | </p>
+            {% if next_month %}
+                <a href="/{{ next_month }}">翌月→</a><p>({{ next_month }})</p>
+            {% else %}
+                <p>翌月→</p>
+            {% endif %}
+        </div>
+    </main>
 
 </body>
 </html>

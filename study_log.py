@@ -117,10 +117,11 @@ def processing_study_logs(study_logs):
 
 def create_empty_form():
     return {
-        'study_date': {'value': '', 'error': False},
-        'content': {'value': '', 'error': False},
-        'study_minutes': {'value': '', 'error': False}
+        'study_date': {'lavel': '学習日', 'value': '', 'type': 'date', 'error': False},
+        'content': {'lavel': '学習内容', 'value': '', 'type': 'text', 'error': False},
+        'study_minutes': {'lavel': '学習時間（分）', 'value': '', 'type': 'number', 'error': False}
     }
+
 
 @app.route('/')
 @app.route('/<year_month>')
@@ -165,16 +166,16 @@ def main(year_month=None):
 @app.route('/regist_study_log')
 def regist_study_log():
     study_contents = create_empty_form()
-    return render_template('regist_study_log.html', study_date=study_contents['study_date'], content=study_contents['content'], study_minutes=study_contents['study_minutes'])
+    return render_template('regist_study_log.html', study_contents=study_contents)
 
 
 @app.route('/get_study_log', methods=['POST'])
 def get_study_log():
     con, csr = db_connection()
 
-    study_date = {'lavel': '学習日', 'value': request.form['study_date'], 'error': False}
-    content = {'lavel': '学習内容', 'value': request.form['content'], 'error': False}
-    study_minutes = {'lavel': '学習時間', 'value': request.form['study_minutes'], 'error': False}
+    study_date = {'lavel': '学習日', 'value': request.form['study_date'], 'type': 'date', 'error': False}
+    content = {'lavel': '学習内容', 'value': request.form['content'], 'type': 'text', 'error': False}
+    study_minutes = {'lavel': '学習時間（分）', 'value': request.form['study_minutes'], 'type': 'number', 'error': False}
 
     study_contents = {'study_date': study_date,
                       'content': content,
@@ -185,12 +186,11 @@ def get_study_log():
 
     for key, study_content in study_contents.items():
         checked, is_valid= check_required(study_content)
-        print(key, study_content)
         study_content[key] = checked
         if not is_valid:
             all_valid = False
     if all_valid == False:
-        return render_template('regist_study_log.html', study_date=study_date, content=content, study_minutes=study_minutes)
+        return render_template('regist_study_log.html', study_contents=study_contents)
 
     created_at = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 
